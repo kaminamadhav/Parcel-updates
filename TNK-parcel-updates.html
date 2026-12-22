@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tanuku Parcel Update Desk</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #182026;
+      --muted: #5b6873;
+      --accent: #128c7e;
+      --accent-dark: #0b6b60;
+      --border: #dce3e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 740px; margin: 0 auto; display: grid; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 125px; resize: vertical; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button, .file-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-wa { background: var(--accent); color: #fff; }
+    .btn-wa:hover { background: var(--accent-dark); }
+    .btn-sec { background: #e8eef2; color: var(--text); }
+    .history-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .history-item:first-child { border-top: 0; }
+    .meta { color: var(--muted); font-size: 0.82rem; }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Tanuku Parcel Update Desk</h1>
+      <p class="sub">Pick a saved customer or import a CSV to skip re-typing, then send on WhatsApp.</p>
+
+      <div class="grid">
+        <div>
+          <label for="savedCustomer">Quick Fill: Saved Customer</label>
+          <select id="savedCustomer">
+            <option value="">-- Choose regular shop --</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="btn-sec" id="saveCustomerBtn" type="button">Save Current Shop</button>
+          <label class="file-btn btn-sec" for="csvInput">Import CSV</label>
+          <input id="csvInput" type="file" accept=".csv,text/csv" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="transport">Transport Name</label>
+          <input id="transport" value="Tanuku Agency" />
+        </div>
+        <div>
+          <label for="lrNo">LR Number</label>
+          <input id="lrNo" placeholder="e.g. TNK-4821" />
+        </div>
+        <div>
+          <label for="customer">Customer / Shop Name</label>
+          <input id="customer" placeholder="e.g. Sri Lakshmi Traders" />
+        </div>
+        <div>
+          <label for="phone">WhatsApp Number (with 91)</label>
+          <input id="phone" placeholder="9198XXXXXXXX" />
+        </div>
+        <div>
+          <label for="route">Route (From -> To)</label>
+          <input id="route" placeholder="Tanuku -> Vijayawada" />
+        </div>
+        <div>
+          <label for="status">Current Status</label>
+          <select id="status">
+            <option value="Booked & LR Printed">Booked & LR Printed</option>
+            <option value="Loaded on Lorry">Loaded on Lorry</option>
+            <option value="In Transit">In Transit</option>
+            <option value="Reached Destination Godown">Reached Destination Godown</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+        <div>
+          <label for="eta">Expected Arrival / Note</label>
+          <input id="eta" placeholder="Tomorrow 7:00 AM / 4 bags" />
+        </div>
+        <div>
+          <label for="lang">Message Language</label>
+          <select id="lang">
+            <option value="en">English</option>
+            <option value="te">Telugu (తెలుగు)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label for="message">Preview Message</label>
+        <textarea id="message"></textarea>
+      </div>
+
+      <div class="row">
+        <button class="btn-wa" id="sendWa" type="button">Send on WhatsApp</button>
+        <button class="btn-sec" id="copyMsg" type="button">Copy Message</button>
+        <button class="btn-sec" id="saveLog" type="button">Save to History</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Recent / Imported LRs</strong>
+        <button class="btn-sec" id="clearLog" type="button" style="padding:6px 10px; font-size:0.82rem;">Clear</button>
+      </div>
+      <div id="history" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const fields = ["transport", "lrNo", "customer", "phone", "route", "status", "eta", "lang"];
+    const el = Object.fromEntries(fields.map(id => [id, document.getElementById(id)]));
+    const msgBox = document.getElementById("message");
+    const historyEl = document.getElementById("history");
+    const savedCustomerEl = document.getElementById("savedCustomer");
+
+    const DEFAULTS_KEY = "tanuku_defaults_v1";
+    const CUSTOMERS_KEY = "tanuku_customers_v1";
+    const LOG_KEY = "tanuku_lr_log";
+
+    function loadDefaults() {
+      try {
+        const d = JSON.parse(localStorage.getItem(DEFAULTS_KEY) || "{}");
+        if (d.transport) el.transport.value = d.transport;
+        if (d.lang) el.lang.value = d.lang;
+      } catch {}
+    }
+
+    function saveDefaults() {
+      localStorage.setItem(DEFAULTS_KEY, JSON.stringify({
+        transport: el.transport.value,
+        lang: el.lang.value
+      }));
+    }
+
+    function applyQueryParams() {
+      const p = new URLSearchParams(window.location.search);
+      const map = { transport: "transport", lr: "lrNo", customer: "customer", phone: "phone", route: "route", status: "status", eta: "eta", lang: "lang" };
+      Object.entries(map).forEach(([k, id]) => {
+        if (p.has(k)) el[id].value = p.get(k);
+      });
+    }
+
+    function getCustomers() {
+      try { return JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function renderCustomers() {
+      const list = getCustomers();
+      savedCustomerEl.innerHTML = `<option value="">-- Choose regular shop (${list.length}) --</option>` +
+        list.map((c, i) => `<option value="${i}">${c.customer} (${c.route || "No route"})</option>`).join("");
+    }
+
+    document.getElementById("saveCustomerBtn").addEventListener("click", () => {
+      const customer = el.customer.value.trim();
+      const phone = el.phone.value.trim();
+      const route = el.route.value.trim();
+      if (!customer) return alert("Enter a customer name first.");
+      const list = getCustomers().filter(c => c.customer.toLowerCase() !== customer.toLowerCase());
+      list.unshift({ customer, phone, route });
+      localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(list.slice(0, 200)));
+      renderCustomers();
+      alert("Saved customer for one-tap fill.");
+    });
+
+    savedCustomerEl.addEventListener("change", () => {
+      const c = getCustomers()[Number(savedCustomerEl.value)];
+      if (!c) return;
+      el.customer.value = c.customer || "";
+      el.phone.value = c.phone || "";
+      el.route.value = c.route || "";
+      buildMessage();
+    });
+
+    function buildMessage() {
+      saveDefaults();
+      const t = el.transport.value.trim() || "Transport Office";
+      const lr = el.lrNo.value.trim() || "-";
+      const cust = el.customer.value.trim() || "Customer";
+      const route = el.route.value.trim() || "Tanuku";
+      const status = el.status.value;
+      const eta = el.eta.value.trim();
+
+      if (el.lang.value === "te") {
+        msgBox.value =
+`నమస్కారం ${cust} గారు,
+${t} నుండి పార్శిల్ అప్డేట్:
+• LR నంబర్: ${lr}
+• రూట్: ${route}
+• స్థితి: ${status}${eta ? `\n• వివరాలు/సమయం: ${eta}` : ""}
+
+సహాయానికి ఈ నంబర్‌కు మెసేజ్ చేయండి.`;
+      } else {
+        msgBox.value =
+`Hello ${cust},
+Parcel update from ${t}:
+• LR No: ${lr}
+• Route: ${route}
+• Status: ${status}${eta ? `\n• ETA / Details: ${eta}` : ""}
+
+Reply here if you need help.`;
+      }
+    }
+
+    fields.forEach(id => {
+      el[id].addEventListener("input", buildMessage);
+      el[id].addEventListener("change", buildMessage);
+    });
+
+    function cleanPhone(raw) {
+      const digits = raw.replace(/\D/g, "");
+      if (digits.length === 10) return "91" + digits;
+      return digits;
+    }
+
+    document.getElementById("sendWa").addEventListener("click", () => {
+      const phone = cleanPhone(el.phone.value);
+      const text = encodeURIComponent(msgBox.value);
+      const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      saveEntry();
+      window.open(url, "_blank", "noopener");
+    });
+
+    document.getElementById("copyMsg").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(msgBox.value);
+      alert("Message copied.");
+    });
+
+    function getLog() {
+      try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function renderLog() {
+      const items = getLog();
+      if (!items.length) {
+        historyEl.innerHTML = `<p class="meta">No saved updates yet.</p>`;
+        return;
+      }
+      historyEl.innerHTML = items.map((item, idx) => `
+        <div class="history-item">
+          <div>
+            <div><strong>${item.lrNo || "No LR"}</strong> — ${item.customer || "Customer"}</div>
+            <div class="meta">${item.status} • ${item.route} • ${item.time}</div>
+          </div>
+          <button class="btn-sec" onclick="loadEntry(${idx})" style="padding:6px 10px; font-size:0.82rem;">Load</button>
+        </div>
+      `).join("");
+    }
+
+    function saveEntry(customTime) {
+      const items = getLog();
+      items.unshift({
+        transport: el.transport.value,
+        lrNo: el.lrNo.value,
+        customer: el.customer.value,
+        phone: el.phone.value,
+        route: el.route.value,
+        status: el.status.value,
+        eta: el.eta.value,
+        lang: el.lang.value,
+        time: customTime || new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })
+      });
+      localStorage.setItem(LOG_KEY, JSON.stringify(items.slice(0, 100)));
+      renderLog();
+    }
+
+    window.loadEntry = function(idx) {
+      const item = getLog()[idx];
+      if (!item) return;
+      fields.forEach(k => { if (item[k] !== undefined) el[k].value = item[k]; });
+      buildMessage();
+    };
+
+    // Expected CSV headers: lrNo,customer,phone,route,status,eta
+    document.getElementById("csvInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return alert("CSV needs a header row and data rows.");
+      const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+      const items = getLog();
+      let added = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(",").map(c => c.trim().replace(/^"|"$/g, ""));
+        const row = Object.fromEntries(headers.map((h, idx) => [h, cols[idx] || ""]));
+        if (!row.lrno && !row.customer) continue;
+        items.unshift({
+          transport: el.transport.value,
+          lrNo: row.lrno || "",
+          customer: row.customer || "",
+          phone: row.phone || "",
+          route: row.route || "",
+          status: row.status || "Booked & LR Printed",
+          eta: row.eta || "",
+          lang: el.lang.value,
+          time: "CSV Import"
+        });
+        added++;
+      }
+      localStorage.setItem(LOG_KEY, JSON.stringify(items.slice(0, 150)));
+      renderLog();
+      if (added) window.loadEntry(0);
+      alert(`Imported ${added} LR row(s).`);
+      e.target.value = "";
+    });
+
+    document.getElementById("saveLog").addEventListener("click", () => saveEntry());
+    document.getElementById("clearLog").addEventListener("click", () => {
+      localStorage.removeItem(LOG_KEY);
+      renderLog();
+    });
+
+    loadDefaults();
+    applyQueryParams();
+    renderCustomers();
+    renderLog();
+    buildMessage();
+  </script>
+</body>
+</html>
+
+
